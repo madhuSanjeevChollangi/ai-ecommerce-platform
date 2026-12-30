@@ -1,0 +1,20 @@
+# Secret scan configuration for Gitleaks 8.30.1. Keeps every default rule.
+# Add an allowlist only for a verified false positive, narrowly scoped and owner reviewed.
+title = "repository secret scan"
+
+[extend]
+useDefault = true
+
+# Verified false positives: illustrative text in an immutable document.
+# Matches the captured value exactly, never the whole line, so other secrets on the line are still reported.
+[[allowlists]]
+description = "D0-16 two example Idempotency-Key values and one phrase in an authentication design row"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)docs/baseline/D0-16\.md$''']
+regexTarget = "secret"
+regexes = [
+  '''^8a6[b]0f8d-5b12-4a9c-8e72-6d90c38bfa21$''',
+  '''^188[8]0c25-2404-42ee-91d6-3322999ffd4b$''',
+  '''^TLS/isolate[d]$''',
+]

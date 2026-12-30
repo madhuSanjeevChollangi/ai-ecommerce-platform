@@ -1,0 +1,21 @@
+# Repository line-ending policy. UTF-8 and LF unless a file type requires otherwise.
+* text=auto eol=lf
+
+*.sh   text eol=lf
+*.ps1  text eol=lf
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.jar  binary
+*.zip  binary
+
+LICENSE text eol=lf
+
+# Approved baseline documents are byte-exact: never convert line endings.
+docs/baseline/** -text

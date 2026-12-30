@@ -1,0 +1,16 @@
+^(README|AGENTS|CLAUDE|CONTRIBUTING|SECURITY)\.md$
+^LICENSE$
+^\.(gitignore|gitattributes|editorconfig|env\.example|gitleaks\.toml)$
+^\.github/(CODEOWNERS|PULL_REQUEST_TEMPLATE\.md)$
+^\.github/ISSUE_TEMPLATE/(feature|bug|technical-task)\.md$
+^\.github/workflows/repository-validation\.yml$
+^docs/baseline/(README\.md|baseline-manifest\.sha256|D0-(0[1-9]|1[0-9]|2[0-2])\.md)$
+^docs/architecture/adr/(README|ADR-TEMPLATE|ADR-[0-9]{3}-[a-z0-9-]+)\.md$
+^docs/(requirements|security|runbooks|changes)/README\.md$
+^docs/traceability/(README|architecture-decision-traceability|business-decision-register|technical-validation-register)\.md$
+^docs/ai-context/(INDEX|PROJECT-OVERVIEW|ARCHITECTURE-CONSTRAINTS|TECHNOLOGY-BASELINE|SECURITY-BOUNDARIES|IMPLEMENTATION-WORKFLOW|SERVICE-INDEX|TASK-TEMPLATE)\.md$
+^docs/implementation/mvp-00/D0-23/(IMPLEMENTATION|ACCEPTANCE-CRITERIA|EVIDENCE)\.md$
+^scripts/bash/(validate-repository|scan-secrets)\.sh$
+^scripts/powershell/Validate-Repository\.ps1$
+^scripts/policy/(allowed-paths|expected-adr)\.txt$
+^learning/README\.md$

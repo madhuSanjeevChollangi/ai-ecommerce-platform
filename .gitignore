@@ -1,0 +1,99 @@
+# Ignore rules reduce accidents. They are not a security boundary: review staged content.
+
+# Publication allowlist: only the approved public baseline bundle is trackable.
+# Anything else placed in docs/baseline stays ignored.
+docs/baseline/*
+!docs/baseline/README.md
+!docs/baseline/baseline-manifest.sha256
+!docs/baseline/D0-01.md
+!docs/baseline/D0-02.md
+!docs/baseline/D0-03.md
+!docs/baseline/D0-04.md
+!docs/baseline/D0-05.md
+!docs/baseline/D0-06.md
+!docs/baseline/D0-07.md
+!docs/baseline/D0-08.md
+!docs/baseline/D0-09.md
+!docs/baseline/D0-10.md
+!docs/baseline/D0-11.md
+!docs/baseline/D0-12.md
+!docs/baseline/D0-13.md
+!docs/baseline/D0-14.md
+!docs/baseline/D0-15.md
+!docs/baseline/D0-16.md
+!docs/baseline/D0-17.md
+!docs/baseline/D0-18.md
+!docs/baseline/D0-19.md
+!docs/baseline/D0-20.md
+!docs/baseline/D0-21.md
+!docs/baseline/D0-22.md
+
+# Private governance material and restricted documents
+*[Bb]ase[Ll]ine*[Pp]rivate*/
+*[Pp]rivate*[Bb]ase[Ll]ine*/
+private/
+evidence-private/
+D0-23.md
+D0-24.md
+Approved_Project_Baseline.md
+High_Level_Architecture.md
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kubeconfig
+kubeconfig
+credentials
+credentials.json
+secrets.json
+secrets.yaml
+secrets.yml
+*.secret
+.aws/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+
+# Java build output
+target/
+*.class
+hs_err_pid*
+!.mvn/wrapper/maven-wrapper.jar
+
+# Frontend build output
+node_modules/
+dist/
+build/
+coverage/
+
+# IDE, OS and AI assistant local files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude/settings.local.json
+.claude/*.local.*
+CLAUDE.local.md
+
+# Logs, temporary files and captures
+*.log
+logs/
+*.tmp
+*.swp
+*.bak
+*.dump
+*.hprof
+*.har
