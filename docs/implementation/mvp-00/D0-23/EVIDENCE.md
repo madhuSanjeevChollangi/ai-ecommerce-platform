@@ -9,6 +9,8 @@ Detailed evidence is private.
 | Secret scan of files (Gitleaks 8.30.1) | Passed locally and in hosted CI |
 | Staged content scan | Completed on the exact staged content; no unresolved secret findings |
 | Git history scan | Completed on the published history, locally and in hosted CI; no unresolved secret findings |
-| Branch and tag protection, required check | Configured; formal P6 acceptance pending |
+| Branch and tag protection, required check | Active; merging blocked while the check was pending, failed or cancelled. Direct push, force push, deletion and tag changes not exercised |
+| Private vulnerability reporting | Enabled |
+| Issues labels, milestones and GitHub Project | Configured |
 | Fresh-checkout validation (P7) | Pending |
-| Remaining P6 and P7 scenarios | Pending |
+| P6 post-merge verification and P7 scenarios | Pending |
