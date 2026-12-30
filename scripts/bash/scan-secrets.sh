@@ -48,6 +48,9 @@ copy_config() { [ ! -f "$tmp/tree/.gitleaks.toml" ] || cp "$tmp/tree/.gitleaks.t
 
 synthetic() { printf 'token = "ghp_%s"\n' "$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 36)"; }
 
+# The generic rule skips values containing a stop word, so build them from characters that cannot spell one.
+generic() { LC_ALL=C tr -dc 'QXZJVKWqxzjvkw0-9' </dev/urandom | head -c 32; }
+
 case "$mode" in
   --worktree)
     candidates
@@ -85,11 +88,11 @@ case "$mode" in
     if scan dir "$tmp/dirty" >/dev/null; then echo "FAIL self-test: synthetic secret not detected"; bad=1
     else echo "PASS self-test: synthetic secret detected"; grep -q 'ghp_[A-Za-z0-9]' "$tmp/report.json" "$tmp/log" && { echo "FAIL self-test: value not redacted"; bad=1; } || echo "PASS self-test: value redacted"; fi
     mkdir -p "$tmp/allow/docs/baseline"
-    printf 'api_key = "%s"\n' "$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)" >"$tmp/allow/docs/baseline/D0-16.md"
+    printf 'api_key = "%s"\n' "$(generic)" >"$tmp/allow/docs/baseline/D0-16.md"
     if scan dir "$tmp/allow" >/dev/null; then echo "FAIL self-test: allowlist hides a new secret"; bad=1; else echo "PASS self-test: allowlisted file still detects a new secret"; fi
     for n in 464 559 697; do # a secret sharing a line with an excepted value must still be reported
       mkdir -p "$tmp/line$n/docs/baseline"
-      printf '%s api_key = "%s"\n' "$(sed -n "${n}p" "$ROOT/docs/baseline/D0-16.md")" "$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)" >"$tmp/line$n/docs/baseline/D0-16.md"
+      printf '%s api_key = "%s"\n' "$(sed -n "${n}p" "$ROOT/docs/baseline/D0-16.md")" "$(generic)" >"$tmp/line$n/docs/baseline/D0-16.md"
       if scan dir "$tmp/line$n" >/dev/null; then echo "FAIL self-test: exception hides a secret on line $n"; bad=1; else echo "PASS self-test: secret on excepted line $n detected"; fi
     done
     GITLEAKS="$tmp/missing-scanner" bash "$0" --worktree >/dev/null 2>&1; rc=$?
