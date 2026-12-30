@@ -12,5 +12,7 @@ Detailed evidence is private.
 | Branch and tag protection, required check | Active; merging blocked while the check was pending, failed or cancelled. Direct push, force push, deletion and tag changes not exercised |
 | Private vulnerability reporting | Enabled |
 | Issues labels, milestones and GitHub Project | Configured |
-| Fresh-checkout validation (P7) | Pending |
-| P6 post-merge verification and P7 scenarios | Pending |
+| Post-merge hosted CI after P6 | Passed |
+| Fresh-checkout validation (P7) | Passed on the revision preceding this update: anonymous clone, baseline documents unchanged, validators, self-tests and secret scans. PowerShell 7 and Linux evidence is from hosted CI |
+| Acceptance scenarios | T001 to T059 passed, some with recorded limitations and one with an approved deviation |
+| Final owner review (T060) | Pending |
