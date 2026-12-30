@@ -4,10 +4,11 @@ Detailed evidence is private.
 
 | Scenarios | Status |
 |---|---|
-| Repository validators on the working tree and negative fixtures | Run locally; see `scripts/` to reproduce |
-| CI workflow | NOT_RUN |
-| Secret scan of candidate files (Gitleaks 8.30.1) | Run locally |
+| Repository validators and negative fixtures | Passed locally and in hosted CI; see `scripts/` to reproduce |
+| First hosted CI run | Passed on the published root commit, including the Bash and PowerShell 7 checks on Linux |
+| Secret scan of files (Gitleaks 8.30.1) | Passed locally and in hosted CI |
 | Staged content scan | Completed on the exact staged content; no unresolved secret findings |
-| Git history scan | Required on the actual commit history before publication |
-| Hosted CI and fresh-checkout validation | Pending |
-| Remaining P5 to P7 scenarios | Pending |
+| Git history scan | Completed on the published history, locally and in hosted CI; no unresolved secret findings |
+| Branch and tag protection, required check | Configured; formal P6 acceptance pending |
+| Fresh-checkout validation (P7) | Pending |
+| Remaining P6 and P7 scenarios | Pending |
