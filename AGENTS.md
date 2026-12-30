@@ -3,7 +3,7 @@
 This file is the canonical instruction source for any coding assistant. It summarizes approved decisions; it does not replace them.
 
 ## Project
-A learning-first, production-oriented e-commerce platform for a single retailer, with a separate agentic AI application, in one monorepo. Today the repository holds documentation and governance only. There is no application code.
+A learning-first, production-oriented e-commerce platform for a single retailer, with a separate agentic AI application, in one monorepo. Today the repository holds documentation, governance and the Maven build foundation (parent POMs and Wrapper). There is no application code.
 
 ## Authority and precedence
 1. Latest approved controlled change, for the specific decision it modifies ([register](docs/changes/README.md)).
@@ -78,4 +78,4 @@ Scope matches the task; applicable checks were actually run and reported as PASS
 Explain significant design choices and alternatives briefly, and record durable lessons under [learning/](learning/README.md).
 
 ## Validate
-`scripts/powershell/Validate-Repository.ps1` or `bash scripts/bash/validate-repository.sh`. Start context loading at [docs/ai-context/INDEX.md](docs/ai-context/INDEX.md).
+`scripts/powershell/Validate-Repository.ps1` or `bash scripts/bash/validate-repository.sh`; for the build, the [Maven build guide](docs/ai-context/MAVEN-BUILD-GUIDE.md). Start context loading at [docs/ai-context/INDEX.md](docs/ai-context/INDEX.md).

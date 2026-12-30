@@ -1,0 +1,3 @@
+# Vulnerability exceptions require explicit owner approval.
+# Exceptions must be narrowly scoped and time-limited.
+vulnerabilities: []

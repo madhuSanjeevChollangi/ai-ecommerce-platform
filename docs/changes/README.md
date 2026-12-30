@@ -250,6 +250,44 @@ Approved changes are additive unless stated. No approved document is edited. Row
 | CHG-D23-12 | Specification approval, implementation authorization and evidence acceptance are separate | ADR-226, ADR-231 |
 | CHG-D23-13 | Approved local directory naming; no repository effect and no specification edited | ADR-220 |
 
+## D0-24 (public summary of a private specification)
+
+| Change ID | Summary | Related |
+|---|---|---|
+| CHG-D24-01 | Dedicated build/ parent structure | ADR-232 to ADR-247 |
+| CHG-D24-02 | Separate aggregator and inheritance | ADR-232 to ADR-247 |
+| CHG-D24-03 | Neutral AI parent | ADR-232 to ADR-247 |
+| CHG-D24-04 | Wrapper and toolchain enforcement | ADR-232 to ADR-247 |
+| CHG-D24-05 | BOM ownership and compatibility | ADR-232 to ADR-247 |
+| CHG-D24-06 | JUnit 6 lifecycle verification | ADR-232 to ADR-247 |
+| CHG-D24-07 | Compiler formatting architecture enforcement | ADR-232 to ADR-247 |
+| CHG-D24-08 | Independent app/parent versions | ADR-232 to ADR-247 |
+| CHG-D24-09 | Dependency isolation | ADR-232 to ADR-247 |
+| CHG-D24-10 | Surefire Failsafe coverage | ADR-232 to ADR-247 |
+| CHG-D24-11 | Disposable fixtures | ADR-232 to ADR-247 |
+| CHG-D24-12 | Supply chain credentials | ADR-232 to ADR-247 |
+| CHG-D24-13 | Incremental cross-platform CI | ADR-232 to ADR-247 |
+| CHG-D24-14 | Build/runtime profiles | ADR-232 to ADR-247 |
+| CHG-D24-15 | ADR consolidation and traceability | ADR-232 to ADR-247 |
+| CHG-D24-16 | Progressive context and acceptance | ADR-232 to ADR-247 |
+| CHG-D24-17 | Eclipse Temurin 21.0.13.1+2 replaces 21.0.13+9 (security fix release) | ADR-232 to ADR-247 |
+| CHG-D24-18 | Owner checkpoints consolidated into authorization groups; technical gates unchanged | ADR-232 to ADR-247 |
+| CHG-D24-19 | Exact build plugin and library version pins approved | ADR-232 to ADR-247 |
+| CHG-D24-20 | Trivy and CycloneDX adopted, with a supplementary OSV scan of build plugins | ADR-232 to ADR-247 |
+| CHG-D24-21 | `.trivyignore.yaml` and exception governance: exact, owner approved, at most 30 days | ADR-232 to ADR-247 |
+| CHG-D24-22 | Sequential, memory-bounded local builds | ADR-232 to ADR-247 |
+| CHG-D24-23 | Build implementation conditional on the verified Java installation | ADR-232 to ADR-247 |
+| CHG-D24-24 | Implementation decisions: root `build/` tracked, site plugin exempt from pinning, exact Java check, branch name, `integration` profile; container runtime validation deferred to the first service that needs it | ADR-232 to ADR-247 |
+| CHG-D24-25 | Security override: lz4-java 1.11.4 and snappy-java 1.1.10.9 in the Spring parent | ADR-232 to ADR-247 |
+| CHG-D24-26 | CI, security gate, documentation and pull request work authorized; merge stays with the owner | ADR-232 to ADR-247 |
+| CHG-D24-27 | Plugin classpath security overrides for Clean, Resources, JaCoCo, Spring Boot, Dependency, Help and Wrapper plugins; plugin versions unchanged; `aircompressor` not yet adopted | ADR-238, ADR-243 |
+| CHG-D24-28 | CycloneDX plugin classpath overrides: Jackson adopted; `cyclonedx-core-java` not yet adopted | ADR-243 |
+| CHG-D24-29 | Vulnerability database at most 48 hours old; exception checks in both shells; `security` profile | ADR-243, ADR-246 |
+| CHG-D24-30 | Provenance, public document review and Site Plugin research | ADR-243 |
+| CHG-D24-31 | Controlled continuation of the security work; merge stays with the owner | ADR-243, ADR-245 |
+| CHG-D24-32 | Risk-based plugin security: Site and Wrapper generation plugins are prohibited; their findings are reported and do not block; generation plugin configuration removed | ADR-236, ADR-238, ADR-243 |
+| CHG-D24-33 | `cyclonedx-core-java` 11.0.1 adopted with a provenance deviation: publisher key not independently corroborated | ADR-243 |
+
 ## Owner decisions (2026-12-30)
 
 | Decision | Effect |

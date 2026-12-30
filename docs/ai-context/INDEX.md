@@ -1,6 +1,6 @@
 # AI context index
 
-Current milestone: MVP 0, repository foundation (D0-23). Load only what the task needs.
+Current milestone: MVP 0, Maven build foundation (D0-24, not yet finally accepted; [build guide](MAVEN-BUILD-GUIDE.md)). Load only what the task needs.
 
 | Task area | Read |
 |---|---|

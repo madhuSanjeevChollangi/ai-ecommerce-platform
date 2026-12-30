@@ -14,3 +14,6 @@ Prefer revert over history rewrite. A push that may have exposed something sensi
 
 ## Initialize a local clone
 Set your Git identity for this repository only, keep `core.autocrlf` false, then run the validator before making changes. Do not change global Git configuration for this project.
+
+## Maven build
+See [Maven build troubleshooting](maven-build-troubleshooting.md).

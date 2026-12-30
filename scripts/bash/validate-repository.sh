@@ -47,7 +47,10 @@ docs/implementation/mvp-00/D0-23/EVIDENCE.md docs/security/README.md docs/runboo
 docs/traceability/business-decision-register.md docs/traceability/technical-validation-register.md
 docs/traceability/architecture-decision-traceability.md docs/changes/README.md learning/README.md
 scripts/bash/validate-repository.sh scripts/powershell/Validate-Repository.ps1
-.gitleaks.toml scripts/bash/scan-secrets.sh scripts/policy/allowed-paths.txt scripts/policy/expected-adr.txt"
+.gitleaks.toml scripts/bash/scan-secrets.sh scripts/policy/allowed-paths.txt scripts/policy/expected-adr.txt
+pom.xml build/parent/pom.xml build/spring-parent/pom.xml build/README.md mvnw mvnw.cmd .mvn/wrapper/maven-wrapper.properties
+scripts/bash/validate-maven-foundation.sh scripts/powershell/Validate-MavenFoundation.ps1
+.trivyignore.yaml scripts/bash/install-toolchain.sh scripts/bash/check-required-results.sh scripts/powershell/Test-SupplyChain.ps1 scripts/powershell/Test-PluginPolicy.ps1 docs/implementation/mvp-00/D0-24/IMPLEMENTATION.md docs/implementation/mvp-00/D0-24/ACCEPTANCE-CRITERIA.md docs/implementation/mvp-00/D0-24/EVIDENCE.md docs/ai-context/MAVEN-BUILD-GUIDE.md docs/runbooks/maven-build-troubleshooting.md learning/java/maven-fundamentals.md learning/java/maven-multi-module-builds.md learning/interview-preparation/maven-interview-questions.md"
   for n in INDEX PROJECT-OVERVIEW ARCHITECTURE-CONSTRAINTS TECHNOLOGY-BASELINE SECURITY-BOUNDARIES IMPLEMENTATION-WORKFLOW SERVICE-INDEX TASK-TEMPLATE; do
     required="$required docs/ai-context/$n.md"
   done
@@ -129,9 +132,10 @@ scripts/bash/validate-repository.sh scripts/powershell/Validate-Repository.ps1
   md=(); text=(); own=(); private_scope=()
   for f in "${files[@]}"; do
     name="${f##*/}"
-    case "$name" in D0-23.md|D0-24.md|Approved_Project_Baseline.md|High_Level_Architecture.md|.env|.gitleaksignore|settings.local.json|*.pem|*.key|*.pfx|*.p12|*.jks) fail C09 "restricted file: $f" ;; esac
-    case "$name" in pom.xml|package.json|*.java|*.ts|*.tsx) fail C11 "implementation not yet authorized: $f" ;;
-      *) case "$f" in services/*|platform/*|frontend/*) fail C11 "implementation not yet authorized: $f" ;; esac ;; esac
+    case "$name" in D0-23.md|D0-24.md|Approved_Project_Baseline.md|High_Level_Architecture.md|.env|.gitleaksignore|.trivyignore|settings.local.json|*.pem|*.key|*.pfx|*.p12|*.jks) fail C09 "restricted file: $f" ;; esac
+    case "$f" in pom.xml|build/parent/pom.xml|build/spring-parent/pom.xml) ;; # the only authorized POMs (D0-24)
+      *) case "$name" in pom.xml|package.json|*.java|*.ts|*.tsx) fail C11 "implementation not yet authorized: $f" ;;
+        *) case "$f" in services/*|platform/*|frontend/*) fail C11 "implementation not yet authorized: $f" ;; esac ;; esac ;; esac
     text+=("$f")
     [[ $f =~ ^docs/baseline/D0-[0-9]{2}\.md$ ]] && continue
     case "$name" in *.cmd|*.bat) ;; *) own+=("$f") ;; esac
@@ -158,6 +162,8 @@ scripts/bash/validate-repository.sh scripts/powershell/Validate-Repository.ps1
 
   # C13 line endings
   grep -lU $'\r$' "${own[@]}" /dev/null | sed 's/^/FAIL C13 CRLF line ending: /'
+  # The Wrapper script must be executable once it is tracked.
+  if [ -e .git ] && git ls-files -s -- mvnw | grep -qv '^100755 '; then fail C13 "mvnw is tracked without the executable bit"; fi
 
   # C14 workflow safety
   for f in "${files[@]}"; do
@@ -183,6 +189,27 @@ scripts/bash/validate-repository.sh scripts/powershell/Validate-Repository.ps1
     done
   fi
   [ ! -f CLAUDE.md ] || grep -qE '^@AGENTS\.md[[:space:]]*$' CLAUDE.md || fail C18 "CLAUDE.md does not import AGENTS.md"
+
+  # C19 security exception file: empty, or only complete single-package entries. Expiry and approval
+  # are enforced by scripts/powershell/Test-SupplyChain.ps1 scripts/powershell/Test-PluginPolicy.ps1.
+  if [ -f .trivyignore.yaml ]; then
+    awk '{ sub(/\r$/, "") } /^[ \t]*(#.*)?$/ { next }
+      { n++ }
+      n == 1 { first = $0; next }
+      /[*?]/ { bad = 1 }
+      /^  - id: / { id++; next }
+      /^    purls:$/ { p++; next }
+      /^      - "pkg:maven\/[^\/"]+\/[^@"]+@[^"]+"$/ { u++; next }
+      /^    statement: / { s++; next }
+      /^    approved_by: owner$/ { a++; next }
+      /^    change: CHG-D[0-9][0-9]-[0-9][0-9]$/ { c++; next }
+      /^    approved_on: / { o++; next }
+      /^    expired_at: / { e++; next }
+      { bad = 1 }
+      END { if (n == 1 && first == "vulnerabilities: []") exit 0
+        exit !(first == "vulnerabilities:" && !bad && id && p == id && u == id && s == id && a == id && c == id && o == id && e == id) }' .trivyignore.yaml ||
+      fail C19 "invalid or over-broad security exception file"
+  fi
 
   # C15 repository boundaries
   find . -mindepth 2 -name .git -print | grep -q . && fail C15 "nested .git found"
@@ -210,8 +237,8 @@ self_test() {
   (cd "$ROOT" && list_files) >"$list" || return 2
   names=("valid copy:" "altered baseline:C02" "missing required:C01" "duplicate ADR:C03" "missing ADR:C03" "promoted candidate:C04"
     "bad supersession:C05" "conflicting source:C07" "broken link:C08" "restricted file:C09" "private path:C10" "synthetic secret:C10"
-    "premature module:C11" "CRLF:C13" "unsafe workflow:C14" "workflow secret:C14" "nested git:C15" "enclosing git:C15"
-    "unknown path:C16" "unknown change ref:C17" "no import:C18")
+    "premature module:C11" "unlisted POM:C11" "Java source:C11" "service folder:C11" "CRLF:C13" "CRLF wrapper:C13" "unsafe workflow:C14" "workflow secret:C14" "nested git:C15" "enclosing git:C15"
+    "unknown path:C16" "unknown change ref:C17" "no import:C18" "wildcard exception:C19" "exception without expiry:C19")
   for entry in "${names[@]}"; do
     name="${entry%:*}"; want="${entry##*:}"; n=$((n + 1)); copy="$run/case$n/root"
     mkdir -p "$copy" && (cd "$ROOT" && tar -cf - -T "$list") | (cd "$copy" && tar -xf -) || return 2
@@ -227,10 +254,16 @@ self_test() {
       "restricted file") echo synthetic >"$copy/D0-24.md" ;;
       "private path") printf 'X:%ssynthetic\n' "\\" >>"$copy/README.md" ;;
       "synthetic secret") printf 'AKIA%s\n' ZZZZZZZZZZZZZZZZ >"$copy/note.txt" ;;
-      "premature module") echo '<project/>' >"$copy/pom.xml" ;;
+      "premature module") mkdir -p "$copy/services/x" && echo '<project/>' >"$copy/services/x/pom.xml" ;;
+      "unlisted POM") mkdir -p "$copy/build/other" && echo '<project/>' >"$copy/build/other/pom.xml" ;;
+      "Java source") echo 'class X {}' >"$copy/build/parent/X.java" ;;
+      "service folder") mkdir -p "$copy/services/x" && echo '# x' >"$copy/services/x/README.md" ;;
+      "CRLF wrapper") printf 'x\r\n' >>"$copy/mvnw" ;;
       "CRLF") printf 'x\r\n' >>"$copy/README.md" ;;
       "workflow secret") echo '# ${{ secrets.EXAMPLE }}' >>"$copy/.github/workflows/repository-validation.yml" ;;
       "unsafe workflow") echo '# pull_request_target' >>"$copy/.github/workflows/repository-validation.yml" ;;
+      "wildcard exception") printf 'vulnerabilities:\n  - id: CVE-2000-0001\n    purls:\n      - "pkg:maven/*/*@*"\n' >"$copy/.trivyignore.yaml" ;;
+      "exception without expiry") printf 'vulnerabilities:\n  - id: CVE-2000-0001\n' >"$copy/.trivyignore.yaml" ;;
       "nested git") mkdir "$copy/docs/.git" ;;
       "enclosing git") mkdir "$run/case$n/.git" ;;
       "unknown path") echo 'a: 1' >"$copy/unexpected.yaml" ;;
@@ -254,5 +287,5 @@ out="$(validate "$ROOT")"; status=$?
 [ -n "$out" ] && printf '%s\n' "$out"
 if [ $status -ne 0 ] || grep -q '^ERROR' <<<"$out"; then echo "ERROR validator could not run"; exit 2; fi
 count=$(grep -c '^FAIL' <<<"$out")
-echo "checks C01-C18 complete; findings: $count"
+echo "checks C01-C19 complete; findings: $count"
 [ "$count" -eq 0 ]
