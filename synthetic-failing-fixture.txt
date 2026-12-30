@@ -1,0 +1,1 @@
+Synthetic public-safe fixture for acceptance test INIT-T052. The repository validator must reject this path. Never merge.
