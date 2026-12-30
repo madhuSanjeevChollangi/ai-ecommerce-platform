@@ -23,11 +23,14 @@ esac
 fetch() { curl -fsSL --proto '=https' --retry 3 -o "$2" "$1"; }
 checksum() { [ "$(sha256sum "$1" | cut -c1-64)" = "$2" ] || die "SHA-256 mismatch: ${1##*/}"; echo "verified SHA-256 ${1##*/}" >&2; }
 
+# Zip files occur only on Windows. Git Bash does not always include unzip, so use the tar that ships with Windows.
+zip_tar() { "$(cygpath -S)/tar.exe" "$@"; }
+
 # Reject absolute paths, drive letters and parent references before anything is extracted.
 safe_entries() {
   local list
   case "$1" in
-    *.zip) list="$(unzip -Z1 "$1")" ;;
+    *.zip) list="$(zip_tar -tf "$(cygpath -w "$1")" | tr -d '\r')" ;;
     *) list="$(tar -tzf "$1")" ;;
   esac
   [ -n "$list" ] || die "empty archive: ${1##*/}"
@@ -38,7 +41,7 @@ extract() { # archive target
   safe_entries "$1"
   mkdir -p "$2"
   case "$1" in
-    *.zip) unzip -q "$1" -d "$2" ;;
+    *.zip) zip_tar -xf "$(cygpath -w "$1")" -C "$(cygpath -w "$2")" ;;
     *) tar -xzf "$1" -C "$2" ;;
   esac
 }
