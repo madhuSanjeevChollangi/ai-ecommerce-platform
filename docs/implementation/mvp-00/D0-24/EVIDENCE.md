@@ -1,17 +1,16 @@
 # D0-24 evidence status (sanitized)
 
-Detailed evidence is private. "Locally" means a Windows 11 host with Git Bash and Windows PowerShell.
+Detailed evidence is private. "Locally" means a Windows 11 host with Git Bash and Windows PowerShell. "Hosted" means the pull request checks.
 
 | Scenarios | Status |
 |---|---|
 | T009 to T047, T049 to T060 | Passed locally |
 | T048 | Blocked: Mockito runs and Testcontainers compiles; no container has been started |
 | T061, T062 | Scanner and SBOM run locally; the gate passes locally with 6 findings reported in prohibited tooling |
-| T063 | Passed locally: same host and toolchain only |
-| T064 | Passed locally |
-| T065 to T067, T070 to T072 | Passed locally as fixtures and static checks; hosted behaviour not yet observed |
-| T068 | Not run: needs native Linux |
-| T069 | Static check passed; hosted run not performed |
+| T063 | Passed locally and on hosted Linux: same host and toolchain within each run |
+| T064 | Passed locally and on hosted Linux |
+| T065 to T067, T069 to T072 | Passed as fixtures and static checks, locally and on hosted Linux |
+| T068 | Passed on hosted Linux |
 | T073 to T080 | Not run (Group D) |
 
 ## Security gate
@@ -25,5 +24,5 @@ Detailed evidence is private. "Locally" means a Windows 11 host with Git Bash an
 ## Known limitations
 
 - Signatures were checked for the Wrapper and Maven distribution and the overridden libraries. The signing keys of `lz4-java` and `cyclonedx-core-java` could not be confirmed from a publisher source. Other artifacts rely on repository checksums.
-- Native Linux has not been exercised yet.
+- Hosted runs: `ubuntu-24.04` and `windows-2025`; all three checks passed on the pull request. Results are attached to its checks.
 - The PowerShell fixtures cover a representative subset.
