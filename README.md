@@ -4,7 +4,7 @@ A learning-first, production-oriented AI-powered e-commerce platform for a singl
 
 ## Status
 
-**Repository foundation only.** Architecture and governance documents are in place. There is no application code, build or runnable service yet.
+**Repository and build foundation.** Governance documents (D0-23, accepted) and the Maven build foundation (D0-24, not yet finally accepted) are in place. There is no application code or runnable service yet.
 
 ## Planned direction
 
@@ -12,10 +12,11 @@ Java 21 and Spring Boot microservices built with Maven, a React and TypeScript f
 
 ## Getting started
 
-Prerequisites today: Git, and Bash or PowerShell. Later milestones add a JDK, Docker and Node.js.
+Prerequisites today: Git, Bash or PowerShell, and Eclipse Temurin 21.0.13.1+2 for the build (see the [Maven build guide](docs/ai-context/MAVEN-BUILD-GUIDE.md)). Later milestones add Docker and Node.js.
 
 ```sh
 bash scripts/bash/validate-repository.sh
+./mvnw clean verify
 ```
 
 ```powershell

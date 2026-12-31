@@ -1,10 +1,10 @@
 # Architecture Decision Records
 
-Living index of ADR-001 to ADR-231. One file per decision. D0-07 and the other approved documents are unchanged.
+Living index of ADR-001 to ADR-247. One file per decision. D0-07 and the other approved documents are unchanged.
 
 - ADR-001 to ADR-219 quote their approved source verbatim.
-- ADR-220 to ADR-231 are public summaries of a private specification.
-- ADR-232 to ADR-247 belong to the D0-24 implementation gate. They are reserved, not published here and not implemented.
+- ADR-220 to ADR-247 are public summaries of private specifications.
+- ADR-232 to ADR-247 belong to the D0-24 implementation gate (Maven build foundation).
 - Accepted means the design is accepted. It does not mean implemented or verified.
 - Candidate decisions (ADR-089, 090, 092, 093) are not approved; see each file.
 - Implementation gates that are not quoted from a source are derived from the roadmap.
@@ -244,3 +244,19 @@ New decisions use [ADR-TEMPLATE.md](ADR-TEMPLATE.md).
 | [ADR-229](ADR-229-github-bootstrap-and-protection.md) | GitHub bootstrap and protection | Accepted | D0-23 (private) | CHG-D23-10 | D0-23 |
 | [ADR-230](ADR-230-cross-platform-repository-conventions.md) | Cross-platform repository conventions | Accepted | D0-23 (private) | CHG-D23-04, CHG-D23-06 | D0-23 |
 | [ADR-231](ADR-231-implementation-evidence-and-acceptance.md) | Implementation evidence and acceptance | Accepted | D0-23 (private) | CHG-D23-09, CHG-D23-12 | D0-23 |
+| [ADR-232](ADR-232-maven-aggregation-and-inheritance-architecture.md) | Maven Aggregation and Inheritance Architecture | Accepted | D0-24 (private) | CHG-D24-01 | D0-24 |
+| [ADR-233](ADR-233-framework-neutral-shared-build-parent.md) | Framework-Neutral Shared Build Parent | Accepted | D0-24 (private) | CHG-D24-02 | D0-24 |
+| [ADR-234](ADR-234-spring-specific-build-parent.md) | Spring-Specific Build Parent | Accepted | D0-24 (private) | CHG-D24-03, CHG-D24-25 | D0-24 |
+| [ADR-235](ADR-235-java-compiler-and-maven-version-enforcement.md) | Java Compiler and Maven Version Enforcement | Accepted | D0-24 (private) | CHG-D24-04, CHG-D24-17 | D0-24 |
+| [ADR-236](ADR-236-maven-wrapper-and-reproducible-builds.md) | Maven Wrapper and Reproducible Builds | Accepted | D0-24 (private) | CHG-D24-04 | D0-24 |
+| [ADR-237](ADR-237-dependency-and-bom-governance.md) | Dependency and BOM Governance | Accepted | D0-24 (private) | CHG-D24-05 | D0-24 |
+| [ADR-238](ADR-238-plugin-management-and-lifecycle-execution.md) | Plugin Management and Lifecycle Execution | Accepted | D0-24 (private) | CHG-D24-07, CHG-D24-24 | D0-24 |
+| [ADR-239](ADR-239-independent-module-versioning-and-packaging.md) | Independent Module Versioning and Packaging | Accepted | D0-24 (private) | CHG-D24-08 | D0-24 |
+| [ADR-240](ADR-240-microservice-build-dependency-isolation.md) | Microservice Build Dependency Isolation | Accepted | D0-24 (private) | CHG-D24-09 | D0-24 |
+| [ADR-241](ADR-241-unit-and-integration-testing-lifecycle.md) | Unit and Integration Testing Lifecycle | Accepted | D0-24 (private) | CHG-D24-06 | D0-24 |
+| [ADR-242](ADR-242-build-quality-and-architecture-enforcement.md) | Build Quality and Architecture Enforcement | Accepted | D0-24 (private) | CHG-D24-10 | D0-24 |
+| [ADR-243](ADR-243-maven-supply-chain-security.md) | Maven Supply-Chain Security | Accepted | D0-24 (private) | CHG-D24-12, CHG-D24-20, CHG-D24-21 | D0-24 |
+| [ADR-244](ADR-244-targeted-builds-and-dependency-impact-analysis.md) | Targeted Builds and Dependency Impact Analysis | Accepted | D0-24 (private) | CHG-D24-09 | D0-24 |
+| [ADR-245](ADR-245-incremental-maven-ci-integration.md) | Incremental Maven CI Integration | Accepted | D0-24 (private) | CHG-D24-13, CHG-D24-26 | D0-24 |
+| [ADR-246](ADR-246-build-profiles-and-runtime-configuration-separation.md) | Build Profiles and Runtime Configuration Separation | Accepted | D0-24 (private) | CHG-D24-14 | D0-24 |
+| [ADR-247](ADR-247-maven-implementation-evidence-and-acceptance.md) | Maven Implementation Evidence and Acceptance | Accepted | D0-24 (private) | CHG-D24-11 | D0-24 |

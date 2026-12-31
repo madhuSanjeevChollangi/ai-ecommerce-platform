@@ -13,3 +13,9 @@ Non-authoritative. Sources are linked; the baseline wins.
 | Supply chain | Why pin actions by commit SHA and verify checksums? | ADR-197 |
 
 Add a short note per topic after implementing it: what you chose, what you rejected, what surprised you.
+
+## Maven (D0-24)
+
+- [Maven fundamentals](java/maven-fundamentals.md)
+- [Multi-module builds](java/maven-multi-module-builds.md)
+- [Interview questions](interview-preparation/maven-interview-questions.md)

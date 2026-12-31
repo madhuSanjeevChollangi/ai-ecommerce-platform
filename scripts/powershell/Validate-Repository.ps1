@@ -36,7 +36,10 @@ function Invoke-Validation([string]$base) {
         'docs/traceability/business-decision-register.md', 'docs/traceability/technical-validation-register.md',
         'docs/traceability/architecture-decision-traceability.md', 'docs/changes/README.md', 'learning/README.md',
         'scripts/bash/validate-repository.sh', 'scripts/powershell/Validate-Repository.ps1',
-        '.gitleaks.toml', 'scripts/bash/scan-secrets.sh', 'scripts/policy/allowed-paths.txt', 'scripts/policy/expected-adr.txt')
+        '.gitleaks.toml', 'scripts/bash/scan-secrets.sh', 'scripts/policy/allowed-paths.txt', 'scripts/policy/expected-adr.txt',
+        'pom.xml', 'build/parent/pom.xml', 'build/spring-parent/pom.xml', 'build/README.md', 'mvnw', 'mvnw.cmd', '.mvn/wrapper/maven-wrapper.properties',
+        'scripts/bash/validate-maven-foundation.sh', 'scripts/powershell/Validate-MavenFoundation.ps1',
+        '.trivyignore.yaml', 'scripts/bash/install-toolchain.sh', 'scripts/bash/check-required-results.sh', 'scripts/powershell/Test-SupplyChain.ps1', 'scripts/powershell/Test-PluginPolicy.ps1', 'docs/implementation/mvp-00/D0-24/IMPLEMENTATION.md', 'docs/implementation/mvp-00/D0-24/ACCEPTANCE-CRITERIA.md', 'docs/implementation/mvp-00/D0-24/EVIDENCE.md', 'docs/ai-context/MAVEN-BUILD-GUIDE.md', 'docs/runbooks/maven-build-troubleshooting.md', 'learning/java/maven-fundamentals.md', 'learning/java/maven-multi-module-builds.md', 'learning/interview-preparation/maven-interview-questions.md')
     $required += 'INDEX', 'PROJECT-OVERVIEW', 'ARCHITECTURE-CONSTRAINTS', 'TECHNOLOGY-BASELINE', 'SECURITY-BOUNDARIES', 'IMPLEMENTATION-WORKFLOW', 'SERVICE-INDEX', 'TASK-TEMPLATE' | ForEach-Object { "docs/ai-context/$_.md" }
     foreach ($r in $required) { if ($files -cnotcontains $r) { Fail C01 "missing required file: $r" } }
 
@@ -120,8 +123,9 @@ function Invoke-Validation([string]$base) {
     $private = '(^|[^A-Za-z])[A-Za-z]:(\\|/[^/])|[Bb]ase[Ll]ine[_-][Pp]rivate|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
     foreach ($f in $files) {
         $name = ($f -split '/')[-1]
-        if (('D0-23.md', 'D0-24.md', 'Approved_Project_Baseline.md', 'High_Level_Architecture.md', '.env', '.gitleaksignore', 'settings.local.json') -contains $name -or $name -match '\.(pem|key|pfx|p12|jks)$') { Fail C09 "restricted file: $f" }
-        if ($name -eq 'pom.xml' -or $name -eq 'package.json' -or $name -match '\.(java|ts|tsx)$' -or $f -match '^(services|platform|frontend)/') { Fail C11 "implementation not yet authorized: $f" }
+        if (('D0-23.md', 'D0-24.md', 'Approved_Project_Baseline.md', 'High_Level_Architecture.md', '.env', '.gitleaksignore', '.trivyignore', 'settings.local.json') -contains $name -or $name -match '\.(pem|key|pfx|p12|jks)$') { Fail C09 "restricted file: $f" }
+        $foundationPom = ('pom.xml', 'build/parent/pom.xml', 'build/spring-parent/pom.xml') -ccontains $f # the only authorized POMs (D0-24)
+        if (-not $foundationPom -and ($name -eq 'pom.xml' -or $name -eq 'package.json' -or $name -match '\.(java|ts|tsx)$' -or $f -match '^(services|platform|frontend)/')) { Fail C11 "implementation not yet authorized: $f" }
         $text = [IO.File]::ReadAllText((Full $f), $utf8)
         if ($text -cmatch $secret) { Fail C10 "secret-like pattern: $f" }
         $isBaseline = $f -cmatch '^docs/baseline/D0-\d\d\.md$'
@@ -138,6 +142,12 @@ function Invoke-Validation([string]$base) {
         }
     }
 
+    # C13 the Wrapper script must be executable once it is tracked
+    if (Test-Path -LiteralPath (Join-Path $base '.git')) {
+        $mode = git -C $base ls-files -s -- mvnw
+        if ($mode -and "$mode" -notlike '100755 *') { Fail C13 'mvnw is tracked without the executable bit' }
+    }
+
     # C12 license
     if ((Test-Path -LiteralPath (Full 'LICENSE')) -and (Get-FileHash -LiteralPath (Full 'LICENSE')).Hash -ne $licenseHash) { Fail C12 'LICENSE is not the official Apache-2.0 text' }
 
@@ -148,6 +158,21 @@ function Invoke-Validation([string]$base) {
         if ($text -notmatch '(?m)^permissions:\s*\n\s+contents: read\s*$') { Fail C14 "top-level read-only permissions missing: $f" }
         if ($text -match 'pull_request_target|:\s*write\b|write-all|\$\{\{\s*secrets') { Fail C14 "privileged trigger, permission or secret: $f" }
         foreach ($m in [regex]::Matches($text, '(?m)^\s*-?\s*uses:\s*(\S+)')) { if ($m.Groups[1].Value -notmatch '@[0-9a-f]{40}$') { Fail C14 "action not pinned by commit SHA: $f" } }
+    }
+
+    # C19 security exception file: empty, or only complete single-package entries. Expiry and approval
+    # are enforced by scripts/powershell/Test-SupplyChain.ps1.
+    if (Test-Path -LiteralPath (Full '.trivyignore.yaml')) {
+        $yaml = @(Lines '.trivyignore.yaml' | Where-Object { $_ -notmatch '^\s*(#.*)?$' })
+        $ok = $yaml.Count -eq 1 -and $yaml[0] -ceq 'vulnerabilities: []'
+        if (-not $ok -and $yaml.Count -gt 1 -and $yaml[0] -ceq 'vulnerabilities:') {
+            $patterns = '^  - id: ', '^    purls:$', '^      - "pkg:maven/[^/"]+/[^@"]+@[^"]+"$', '^    statement: ', '^    approved_by: owner$',
+                '^    change: CHG-D\d\d-\d\d$', '^    approved_on: ', '^    expired_at: '
+            $counts = @($patterns | ForEach-Object { $x = $_; @($yaml | Where-Object { $_ -cmatch $x }).Count })
+            $ok = $counts[0] -gt 0 -and @($counts | Where-Object { $_ -ne $counts[0] }).Count -eq 0 -and
+                ($yaml.Count - 1) -eq ($counts[0] * $patterns.Count) -and -not @($yaml | Where-Object { $_ -match '[*?]' }).Count
+        }
+        if (-not $ok) { Fail C19 'invalid or over-broad security exception file' }
     }
 
     # C15 repository boundaries
@@ -193,7 +218,11 @@ function Invoke-SelfTest {
         'restricted file'     = @('C09', { [IO.File]::WriteAllText((Join-Path $args[0] 'D0-24.md'), "synthetic`n") })
         'private path'        = @('C10', { [IO.File]::AppendAllText((Join-Path $args[0] 'README.md'), ('X:' + [char]92 + "synthetic`n")) })
         'synthetic secret'    = @('C10', { [IO.File]::WriteAllText((Join-Path $args[0] 'note.txt'), ('AKIA' + ('Z' * 16) + "`n")) })
-        'premature module'    = @('C11', { [IO.File]::WriteAllText((Join-Path $args[0] 'pom.xml'), "<project/>`n") })
+        'premature module'    = @('C11', { New-Item -ItemType Directory -Force -Path (Join-Path $args[0] 'services/x') | Out-Null; [IO.File]::WriteAllText((Join-Path $args[0] 'services/x/pom.xml'), "<project/>`n") })
+        'unlisted POM'        = @('C11', { New-Item -ItemType Directory -Force -Path (Join-Path $args[0] 'build/other') | Out-Null; [IO.File]::WriteAllText((Join-Path $args[0] 'build/other/pom.xml'), "<project/>`n") })
+        'Java source'         = @('C11', { [IO.File]::WriteAllText((Join-Path $args[0] 'build/parent/X.java'), "class X {}`n") })
+        'service folder'      = @('C11', { New-Item -ItemType Directory -Force -Path (Join-Path $args[0] 'services/x') | Out-Null; [IO.File]::WriteAllText((Join-Path $args[0] 'services/x/README.md'), "# x`n") })
+        'CRLF wrapper'        = @('C13', { [IO.File]::AppendAllText((Join-Path $args[0] 'mvnw'), "x`r`n") })
         'CRLF'                = @('C13', { [IO.File]::AppendAllText((Join-Path $args[0] 'README.md'), "x`r`n") })
         'unsafe workflow'     = @('C14', { [IO.File]::AppendAllText((Join-Path $args[0] '.github/workflows/repository-validation.yml'), "# pull_request_target`n") })
         'workflow secret'     = @('C14', { [IO.File]::AppendAllText((Join-Path $args[0] '.github/workflows/repository-validation.yml'), ('# $' + '{{ secrets.EXAMPLE }}' + "`n")) })
@@ -201,6 +230,8 @@ function Invoke-SelfTest {
         'enclosing git'       = @('C15', { New-Item -ItemType Directory -Path (Join-Path (Split-Path $args[0]) '.git') | Out-Null })
         'unknown path'        = @('C16', { [IO.File]::WriteAllText((Join-Path $args[0] 'unexpected.yaml'), "a: 1`n") })
         'unknown change ref'  = @('C17', { Edit-Adr $args[0] 'ADR-010' '- Controlled changes: ' '- Controlled changes: CHG-D99-99 ' })
+        'wildcard exception'  = @('C19', { [IO.File]::WriteAllText((Join-Path $args[0] '.trivyignore.yaml'), "vulnerabilities:`n  - id: CVE-2000-0001`n    purls:`n      - `"pkg:maven/*/*@*`"`n") })
+        'exception without expiry' = @('C19', { [IO.File]::WriteAllText((Join-Path $args[0] '.trivyignore.yaml'), "vulnerabilities:`n  - id: CVE-2000-0001`n") })
         'no import'           = @('C18', { $p = Join-Path $args[0] 'CLAUDE.md'; [IO.File]::WriteAllText($p, [IO.File]::ReadAllText($p).Replace('@AGENTS.md', 'AGENTS.md')) })
     }
     function Edit-Adr($base, $id, $old, $new) {
@@ -241,7 +272,7 @@ try {
     }
     $result = Invoke-Validation $Root
     $result
-    "checks C01-C18 complete; findings: $($result.Count)"
+    "checks C01-C19 complete; findings: $($result.Count)"
     if ($result.Count) { exit 1 } else { exit 0 }
 } catch {
     "ERROR validator could not run: $($_.Exception.Message)"

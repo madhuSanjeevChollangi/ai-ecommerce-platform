@@ -1,5 +1,6 @@
-# Never executed yet. Uses no third-party actions, secrets or write permissions.
+# Uses no third-party actions, caches, artifact uploads, secrets or write permissions; every run is clean.
 # Checkout is anonymous, which matches the approved public repository; a private one would fail here.
+# The required check is the aggregate job "repository-validation".
 name: repository-validation
 on:
   push:
@@ -9,10 +10,12 @@ on:
 permissions:
   contents: read
 jobs:
-  repository-validation:
-    name: repository-validation
+  linux:
+    name: linux
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
+    env:
+      MAVEN_OPTS: -Xmx768m
     steps:
       - name: Check out the evaluated commit
         run: |
@@ -20,6 +23,7 @@ jobs:
           git config core.autocrlf false
           git fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
+          echo "evaluated commit: $(git rev-parse HEAD)"
       - name: Validate (Bash)
         run: bash scripts/bash/validate-repository.sh
       - name: Validate (PowerShell)
@@ -28,6 +32,12 @@ jobs:
         run: bash scripts/bash/validate-repository.sh --self-test
       - name: Validator self-test (PowerShell)
         run: pwsh -NoProfile -File scripts/powershell/Validate-Repository.ps1 -SelfTest
+      - name: Plugin execution policy
+        run: |
+          pwsh -NoProfile -File scripts/powershell/Test-PluginPolicy.ps1 -SelfTest
+          pwsh -NoProfile -File scripts/powershell/Test-PluginPolicy.ps1
+      - name: Aggregate gate self-test
+        run: bash scripts/bash/check-required-results.sh --self-test
       - name: Install pinned Gitleaks 8.30.1
         run: |
           set -euo pipefail
@@ -43,3 +53,91 @@ jobs:
         run: bash scripts/bash/scan-secrets.sh --worktree
       - name: Secret scan (history)
         run: bash scripts/bash/scan-secrets.sh --history
+      - name: Install verified Temurin 21.0.13.1+2
+        run: |
+          set -euo pipefail
+          home="$(bash scripts/bash/install-toolchain.sh temurin "$RUNNER_TEMP/temurin" | tail -1)"
+          echo "JAVA_HOME=$home" >> "$GITHUB_ENV"
+          echo "$home/bin" >> "$GITHUB_PATH"
+      - name: Toolchain versions
+        run: |
+          java -version
+          javac -version
+          ./mvnw --version
+      - name: Maven foundation and fixtures
+        run: |
+          mkdir -p "$RUNNER_TEMP/fixture-logs"
+          # The preinstalled JDK 17 and Maven are used only as the wrong-toolchain negative cases.
+          WRONG_JAVA_HOME="${JAVA_HOME_17_X64:-}" WRONG_MVN="$(command -v mvn || true)" \
+            EVIDENCE_DIR="$RUNNER_TEMP/fixture-logs" bash scripts/bash/validate-maven-foundation.sh --build --fixtures
+      - name: Audit executed goals
+        run: pwsh -NoProfile -File scripts/powershell/Test-PluginPolicy.ps1 -LogDirectory "$RUNNER_TEMP/fixture-logs"
+      - name: Install verified Trivy 0.77.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          trivy="$(bash scripts/bash/install-toolchain.sh trivy "$RUNNER_TEMP/trivy" | tail -1)"
+          echo "TRIVY=$trivy" >> "$GITHUB_ENV"
+      - name: Supply-chain policy self-test
+        run: pwsh -NoProfile -File scripts/powershell/Test-SupplyChain.ps1 -Trivy "$TRIVY" -SelfTest
+      - name: SBOM, vulnerability and plugin gate
+        run: |
+          set +e
+          pwsh -NoProfile -File scripts/powershell/Test-SupplyChain.ps1 -Trivy "$TRIVY" -EvidenceDir "$RUNNER_TEMP/evidence"
+          status=$?
+          cat "$RUNNER_TEMP/evidence/scan-meta.txt" 2>/dev/null
+          exit $status
+
+  windows:
+    name: windows
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      MAVEN_OPTS: -Xmx768m
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the evaluated commit
+        run: |
+          git init -q .
+          git config core.autocrlf false
+          git fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+          echo "evaluated commit: $(git rev-parse HEAD)"
+      - name: Install verified Temurin 21.0.13.1+2
+        run: |
+          set -euo pipefail
+          home="$(bash scripts/bash/install-toolchain.sh temurin "$(cygpath -u "$RUNNER_TEMP")/temurin" | tail -1)"
+          echo "JAVA_HOME=$(cygpath -w "$home")" >> "$GITHUB_ENV"
+          cygpath -w "$home/bin" >> "$GITHUB_PATH"
+      - name: Toolchain versions
+        shell: pwsh
+        run: |
+          java -version
+          javac -version
+          ./mvnw.cmd --version
+      - name: Maven foundation and fixtures (PowerShell)
+        shell: pwsh
+        run: |
+          # The preinstalled JDK 17 is used only as the wrong-Java negative case.
+          $env:WRONG_JAVA_HOME = $env:JAVA_HOME_17_X64
+          ./scripts/powershell/Validate-MavenFoundation.ps1 -Build -Fixtures
+          exit $LASTEXITCODE
+
+  repository-validation:
+    name: repository-validation
+    needs: [linux, windows]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the evaluated commit
+        run: |
+          git init -q .
+          git config core.autocrlf false
+          git fetch -q --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - name: Require every mandatory job to have succeeded
+        run: bash scripts/bash/check-required-results.sh "linux=${{ needs.linux.result }}" "windows=${{ needs.windows.result }}"

@@ -75,6 +75,8 @@ hs_err_pid*
 node_modules/
 dist/
 build/
+# The root build/ folder holds the Maven parents (D0-24); its target/ folders stay ignored above.
+!/build/
 coverage/
 
 # IDE, OS and AI assistant local files

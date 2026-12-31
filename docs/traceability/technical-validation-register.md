@@ -15,3 +15,7 @@ Every item is NOT_RUN unless stated.
 | Repository | History scan, hosted CI execution including PowerShell 7, branch protection | D0-23 phases P4 to P6 |
 
 Details: [D0-13](../baseline/D0-13.md) section 42.1.
+
+## D0-24 status
+
+JDK, Wrapper, parent POMs and BOM resolution are validated locally; see [evidence](../implementation/mvp-00/D0-24/EVIDENCE.md). Open: build-plugin advisories, hosted CI, native Linux, and container runtime for Testcontainers (required by the first service milestone that uses it; not waived).
